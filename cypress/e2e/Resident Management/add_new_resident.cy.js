@@ -1,4 +1,4 @@
-// Import the Page Objects
+// Import relevant Page Objects
 import AddResidentPage from '../../support/pageObjectModel/addResidentPage';
 import SignInPage from '../../support/pageObjectModel/sign-inPage';
 
@@ -11,7 +11,7 @@ describe('Add New Resident Page', () => {
       const user = users.validUser;
       if (!user) throw new Error('validUser not found in users fixture');
 
-      // go to sign-in and perform login via existing POM
+      // sign in with existing POM
       cy.visit('/signin');
       cy.get('form').should('be.visible');
 
@@ -23,7 +23,6 @@ describe('Add New Resident Page', () => {
       cy.contains('button', /continue/i).click();
 
       // confirm we are on the dashboard page now,
-      // give app a moment to settle
       cy.url({ timeout: 20000 }).should('include', '/dashboard');
     });
   });
@@ -64,12 +63,12 @@ describe('Add New Resident Page', () => {
     AddResidentPage.validateError('House Number');
     AddResidentPage.validateError('Access Group');
     //AddResidentPage.validateError('Emergency Number');
-    //clearAddResidentPage.submitForm();
+  
   });
 
   it('should allow toggling the "Allow App Access" switch', () => {
     AddResidentPage.appAccessToggle().click();
-    // verify toggle exists / state changed (adjust selector/assertion to your UI)
+    // verify toggle exists / state changed 
     AddResidentPage.appAccessToggle().should('exist');
   });
 
