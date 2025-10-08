@@ -1,0 +1,17 @@
+{
+  "validResident": {
+    "firstName": "Taylor",
+    "lastName": "Jones",
+    "email": "taylor.jones@example.com",
+    "countryCode": "",
+    "phone": "803123",
+    "streets": ["Lekki Phase 1", "Gozade Road, Abijan Road"],
+    "houseNumber": ["6", "7", "8"],
+    "accessGroup": ["Premium Residents", "Resident Group"],
+    "emergencyContact": "9117495743"
+  },
+  "invalidResident": {
+    "invalidEmail": "taylor.jones",
+    "invalidPhone": "777ehddeee"
+  }
+}

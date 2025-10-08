@@ -1,0 +1,15 @@
+{
+  "name": "sylogatewebapp",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Sylogate_Estate_Portal",
+  "dependencies": {
+    "cypress": "^15.1.0"
+  }
+}

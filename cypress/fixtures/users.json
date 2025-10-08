@@ -1,0 +1,10 @@
+{
+  "invalidPasswordUser": {
+    "email": "testuser@sylogate.com",
+    "password": "password123"
+  },
+  "validUser": {
+    "email": "ogudu.ngozi45@gmail.com",
+    "password": "SyloG8es@25"
+  }
+}
