@@ -1,4 +1,4 @@
-import AddressesPage from '../../support/pageObjectModel/AddressesPage';
+import AddressesPage from '../../support/pageObjectModel/addressesPage';
 import SignInPage from '../../support/pageObjectModel/sign-inPage';
 
 describe('Addresses - New Address modal and list', () => {
@@ -68,25 +68,25 @@ describe('Addresses - New Address modal and list', () => {
     AddressesPage.nameField().type(tempStreet);
     AddressesPage.cancelNewAddress();
     AddressesPage.findRowByStreet(tempStreet).should('not.exist');//confirm street is not in the list
-  
+  });
 
-  // it('User edits an address and the changes are reflected in the list', () => {
-  //   const editedStreetName = 'Edited Street B';
-  //   const editedHouseNumbers = '4,5,6';
+  it('User edits an address and the changes are reflected in the list', () => {
+    const editedStreetName = 'Edited Street B';
+    const editedHouseNumbers = '4,5,6';
 
-  //   // Find the edit icon for the existing street and click it
-  //   AddressesPage.findRowByStreet(streetName).get('[data-tooltip-id="address"]').click();
+    // Find the edit icon for the existing street and click it
+    AddressesPage.findRowByStreet(streetName).get('[data-tooltip-id="address"]').click();
 
-  //   // Edit the address details
-  //   AddressesPage.nameField().clear().type(editedStreetName);
-  //   AddressesPage.houseNumbersField().clear().type(editedHouseNumbers);
-  //   AddressesPage.saveButton().click();
+    // Edit the address details
+    AddressesPage.nameField().clear().type(editedStreetName);
+    AddressesPage.houseNumbersField().clear().type(editedHouseNumbers);
+    AddressesPage.saveButton().click();
 
-  //   // Verify the changes are reflected in the list
-  //   AddressesPage.findRowByStreet(editedStreetName).should('exist').within(() => {
-  //     cy.contains(editedHouseNumbers.split(',')[0]).should('exist'); // at least the first house number visible
-  //   });
-  //    // Ensure the old street is no longer present
-  //   AddressesPage.findRowByStreet(streetName).should('not.exist'); The selector needs to be worked on.
+    // Verify the changes are reflected in the list
+    AddressesPage.findRowByStreet(editedStreetName).should('exist').within(() => {
+      cy.contains(editedHouseNumbers.split(',')[0]).should('exist'); // at least the first house number visible
+    });
+     // Ensure the old street is no longer present
+    AddressesPage.findRowByStreet(streetName).should('not.exist');
 });
 });
