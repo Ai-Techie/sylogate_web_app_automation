@@ -4,7 +4,7 @@
     "lastName": "Jones",
     "email": "taylor.jones@example.com",
     "countryCode": "",
-    "phone": "803123",
+    "phone": "8031234567",
     "streets": ["Lekki Phase 1", "Gozade Road, Abijan Road"],
     "houseNumber": ["6", "7", "8"],
     "accessGroup": ["Premium Residents", "Resident Group"],

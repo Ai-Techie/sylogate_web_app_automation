@@ -20,7 +20,7 @@ newAddressButton() {
   }
 
   nameField() {
-    return cy.get('input[data-id="streetName-input"], input[name="streetName"]').first();
+    return cy.get('input[name="streetName"]').first();
   }
 
   houseNumbersField() {
@@ -55,24 +55,24 @@ newAddressButton() {
   findRowByStreet(street) {
     //return this.table().contains('td, div', street).closest('tr');
     return cy.get('body').contains('td, div', street, { timeout: 10000 });
+  }
+
+  // Edit and delete address functionalities
+  editAddress(streetName, editedStreetName, editedHouseNumbers) {
+    cy.get(`[data-row-street="${streetName}"] [data-id = "access-control-addresses-edit-icon"]`)
+    .click({ shiftKey: true, force: true }); // Click the edit icon within that row
+    this.findRowByStreet(streetName)
+    .find('[data-id = "access-control-addresses-edit-icon"]')
+    .first()
+    .click();
+    this.nameField().clear().type(editedStreetName);
+    this.houseNumbersField().clear().type(editedHouseNumbers);
+    this.saveButton().click();
+    return this;
   //}
 
-  // // Edit and delete address functionalities
-  // editAddress(streetName, editedStreetName, editedHouseNumbers) {
-  //   cy.get(`[data-row-street="${streetName}"] [data-tooltip-id="address"]`)
-  //   .click({ shiftKey: true, force: true }); // Click the edit icon within that row
-  //   // this.findRowByStreet(streetName)
-  //   // .find('[data-tooltip-id="address"]')
-  //   // .second()
-  //   // .click();
-  //   this.nameField().clear().type(editedStreetName);
-  //   this.houseNumbersField().clear().type(editedHouseNumbers);
-  //   this.saveButton().click();
-  //   return this;
-  // }
-
   //  deleteAddress(streetName) {
-  //   this.findRowByStreet(streetName).find('[data-tooltip-content="Delete Address"]').click();
+  //   this.findRowByStreet(streetName).find('[data-id="access-control-addresses-delete-icon"]').click();
   //   cy.contains('button', /Delete|Confirm/i).click(); // confirm delete
   //   return this;
   }

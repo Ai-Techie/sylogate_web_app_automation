@@ -25,9 +25,9 @@ describe('Addresses - New Address modal and list', () => {
     
           // confirm we are on the dashboard page now,
           cy.url({ timeout: 20000 }).should('include', '/dashboard');
-        });
       });
-
+  });
+  
     beforeEach(() => {
       AddressesPage.visit('/dashboard/access-control/addresses');
     // ensures page loaded
@@ -75,7 +75,7 @@ describe('Addresses - New Address modal and list', () => {
     const editedHouseNumbers = '4,5,6';
 
     // Find the edit icon for the existing street and click it
-    AddressesPage.findRowByStreet(streetName).get('[data-tooltip-id="address"]').click();
+    AddressesPage.findRowByStreet(streetName).get('[data-id = "access-control-addresses-edit-icon"]');
 
     // Edit the address details
     AddressesPage.nameField().clear().type(editedStreetName);
