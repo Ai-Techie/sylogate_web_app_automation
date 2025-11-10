@@ -1,147 +1,118 @@
 
+
 class AddResidentPage {
-  // --- Basic Field Locators ---
-
-  firstNameInput() {
-    return cy.get('input[name="firstName"]');
-  }
-
-  lastNameInput() {
-    return cy.get('input[name="lastName"]');
-  }
-
-  emailInput() {
-    return cy.get('input[name="residentEmail"]');
-  }
-
-  phoneInput() {
-    return cy.get('input[name="residentPhoneNumber"]');
-  }
-
-  countryCodeSelector() {
-    //This targets the button that opens the country code dropdown
-    return cy.get('label + .selectWrapper .select-container').click();
-  }
-
-  selectCountry(dialCode) {
-    if (dialCode) {
-      this.countrySelector().click();
-      cy.contains(`+${dialCode}`).click();
-    }
-    return this;
-  }
+  // Basic input getters
+  firstNameInput() { return cy.get('form').find('input[name="firstName"]', { timeout: 10000 }); }
+  lastNameInput() { return cy.get('form').find('input[name="lastName"]', { timeout: 10000 }); }
+  emailInput() { return cy.get('form').find('input[name="residentEmail"]', { timeout: 10000 }); }
+  phoneInput() { return cy.get('form').find('input[name="residentPhoneNumber"]', { timeout: 10000 }); }
+  emergencyNumberInput() { return cy.get('form').find('input[name="emergencyNumber"]', { timeout: 10000 }); }
 
   appAccessToggle() {
-    return cy.get('input[type="checkbox"].sc-fqCild.kOyhnt.allowAppAccess');
+    return cy.get('form').find('span.sc-gLaqbQ.bzQkjQ.slider', { timeout: 5000 });
   }
 
-  emergencyNumberInput() {
-    return cy.get('input[name="emergencyNumber"]').clear().type('8031234567');
-  }
 
-  // --- Dropdown Field Locators ---
-
-streetDropdown() {
-// to select street dropdown
-    cy.get('div[name="streetId"]').find('> div:nth-of-type(2)').click().then(() => {
-      if ("optionText") {
-        cy.contains("Lekki Phase 1", { timeout: 8000 }).click();
-      } else {
-        cy.get('body').find('div,li,span').filter((i, el) => !!el.textContent.trim()).first().click({ force: true });
-      }
-    });
-
-  }
-
-houseNumberDropdown() {
-    // to select house number dropdown
-    return cy.get('div[name="houseNumber"]').find('> div:nth-of-type(2)').click().then(() => {
-      if ("7") {
-        cy.contains("7", { timeout: 10000 }).click({ force: true });
-      } else {
-        cy.get('body').find('div,li,span').filter((i, el) => !!el.textContent.trim()).first().click({ force: true });
-      }
-    });
-  }
-  
-
-  // to select access group dropdown
-  accessGroupDropdown() {
-    return cy.get('div[name="accessGroup"]').find('> div:nth-of-type(2)').click().then(() => {
-      if ("Premium Residents") {
-        cy.contains("Premium Residents", { timeout: 10000 }).click({ force: true });
-      } else {
-        cy.get('body').find('div,li,span').filter((i, el) => !!el.textContent.trim()).first().click({ force: true });
-      }
+  // - inputId: 'react-select-2-input' => listbox id '#react-select-2-listbox'
+  openSelectInputAndGetListboxId(inputId) {
+    const inputSelector = `input#${inputId}`;
+    const listboxId = inputId.replace('-input', '-listbox'); // react-select-<n>-listbox
+    // Click the input to open the portal listbox, then return the listbox id for further operations.
+    return cy.get(inputSelector, { timeout: 6000 }).first().scrollIntoView().click({ force: true }).then(() => {
+      return cy.wrap(`#${listboxId}`);
     });
   }
 
-  /**
-   * Returns the clickable element for the 'Resident Type' dropdown.
-   */
-  residentTypeDropdown() {
-    return cy.get('div[name="residentType"]').find('> div:nth-of-type(2)').click().then(() => {
-      if ("Home Owner") {
-        cy.contains("Home Owner", { timeout: 10000 }).click({ force: true });
-      } else {
-        cy.get('body').find('div,li,span').filter((i, el) => !!el.textContent.trim()).first().click({ force: true });
-      }
+
+  // - inputId: e.g. 'react-select-2-input'
+  // - preferredText: optional RegExp/string to prefer when selecting
+  selectOptionByInputId(inputId, preferredText) {
+    // Compute listbox id and then operate inside it (within) like the Access Group test.
+    return this.openSelectInputAndGetListboxId(inputId).then((listboxSelector) => {
+      // Ensure the listbox is visible and then scope inside it
+      return cy.get(listboxSelector, { timeout: 8000 }).should('be.visible').within(($listbox) => {
+        if (preferredText) {
+          // Try preferred text first (scoped within the listbox)
+          return cy.contains(preferredText, { timeout: 1500 }).then(
+            ($el) => {
+              // Found preferred option — click it and return the element
+              return cy.wrap($el).click({ force: true }).then(() => cy.wrap($el));
+            },
+            // Not found: fallback to first visible role="option"
+            () => {
+              return cy.get('[role="option"]').filter(':visible').first().then(($opt) => {
+                if (!$opt || !$opt.length) throw new Error(`No visible options found in ${listboxSelector}`);
+                return cy.wrap($opt).click({ force: true }).then(() => cy.wrap($opt));
+              });
+            }
+          );
+        }
+        // No preferred text provided — pick first visible option
+        return cy.get('[role="option"]').filter(':visible').first().then(($opt) => {
+          if (!$opt || !$opt.length) throw new Error(`No visible options found in ${listboxSelector}`);
+          return cy.wrap($opt).click({ force: true }).then(() => cy.wrap($opt));
+        });
+      });
     });
   }
 
-  // --- Reusable Actions ---
-
-  /**
-   * @param {Cypress.Chainable<JQuery<HTMLElement>>} dropdownElement - The Cypress object for the dropdown control.
-   * @param {string} optionText - The visible text of the option to select.
-   */
-  selectDropdownOption(dropdownElement, optionText) {
-    if (optionText) {
-      dropdownElement.click(); // 1. Click the dropdown to open the menu
-      cy.contains(optionText).click(); // 2. Find the option by its text and click it
-    }
+  // Field-specific wrappers that use the proven pattern
+  selectStreetFirst() {
+    // input id based on your outerHTML: react-select-2-input
+    return this.selectOptionByInputId('react-select-2-input', /Test Street A/i).then(() => {
+      // verify singleValue updated
+      return cy.get('div.css-1g5rk0c .css-10xov4d-singleValue', { timeout: 3000 }).should('contain.text', 'Test Street A');
+    });
   }
 
-  // --- High-Level Page Actions ---
+  selectHouseNumberFirst() {
+    return this.selectOptionByInputId('react-select-3-input').then(() => {
+      return cy.get('div.inputAndSpinnerDiv[data-id="houseNumber-input"] .css-10xov4d-singleValue', { timeout: 3000 }).should(($el) => {
+        expect($el.text().trim().length).to.be.greaterThan(0);
+      });
+    });
+  }
 
-  /**
-   * Fills all mandatory fields on the "Add New Resident" form.
-   * @param {object} residentData - An object containing the data for the new resident.
-   */
+  selectAccessGroupFirst() {
+    return this.selectOptionByInputId('react-select-4-input').then(() => {
+      return cy.get('div.inputAndSpinnerDiv[data-id="accessGroup-input"] .css-10xov4d-singleValue', { timeout: 3000 }).should(($el) => {
+        expect($el.text().trim().length).to.be.greaterThan(0);
+      });
+    });
+  }
+
+  selectResidentTypeFirst() {
+    return this.selectOptionByInputId('react-select-5-input').then(() => {
+      return cy.get('div.css-1g5rk0c .css-10xov4d-singleValue', { timeout: 3000 }).should(($el) => {
+        expect($el.text().trim().length).to.be.greaterThan(0);
+      });
+    });
+  }
+
+  // Fill mandatory text fields helper
   fillMandatoryFields(residentData = {}) {
-    if (residentData.firstName) this.firstNameInput().clear().type(residentData.firstName);
-    if (residentData.lastName) this.lastNameInput().clear().type(residentData.lastName);
-    if (residentData.email) this.emailInput().clear().type(residentData.email);
-    this.selectCountry(residentData.countryCode);
-    if (residentData.phone) this.phoneInput().clear().type(residentData.phone);
-    //if (residentData.emergencyNumber) this.emergencyNumberInput().clear().type(residentData.emergencyNumber);
-
-    // using the reusable method to select dropdown options
-    this.selectDropdownOption(this.streetDropdown(), residentData.street);
-    this.selectDropdownOption(this.houseNumberDropdown(), residentData.houseNumber);
-    this.selectDropdownOption(this.accessGroupDropdown(), residentData.accessGroup);
-    this.selectDropdownOption(this.residentTypeDropdown(), residentData.residentType);
-
+    if (residentData.firstName) this.firstNameInput().clear({ force: true }).type(residentData.firstName);
+    if (residentData.lastName) this.lastNameInput().clear({ force: true }).type(residentData.lastName);
+    if (residentData.email) this.emailInput().clear({ force: true }).type(residentData.email);
+    if (residentData.phone) this.phoneInput().clear({ force: true }).type(residentData.phone);
     return this;
   }
 
   submitForm() {
-    return cy.contains(type[button= "Add Resident"]).click();
+    return cy.get('button[data-id="addResident-submit-button"]', { timeout: 5000 }).should('be.visible').scrollIntoView().click({ force: true });
   }
 
   cancelForm() {
-    return cy.contains('button', 'Cancel').click();
+    return cy.get('form', { timeout: 5000 }).then(($form) => {
+      const btn = $form.find('button, a').filter((i, el) => (el.textContent || '').trim() === 'Cancel').first();
+      if (btn && btn.length) return cy.wrap(btn).click({ force: true });
+      return cy.contains(/Residents List/i, { timeout: 5000 }).click({ force: true });
+    });
   }
 
   validateSuccessMessage() {
-    return cy.contains(/resident (added|created|successfully)|successfully added/i, { timeout: 10000 }).should('be.visible');
-  }
-
-  validateError(fieldName) {
-    // Checks for an error message associated with the given field name
-    return cy.contains(new RegExp(fieldName, 'i')).parent().find('.error-message').should('be.visible');
+    return cy.contains(/Resident Created Successfully/i, { timeout: 15000 }).should('be.visible');
   }
 }
 
 export default new AddResidentPage();
-

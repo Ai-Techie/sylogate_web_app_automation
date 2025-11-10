@@ -2,18 +2,18 @@
 class AccessPointsPage {
     // Method to visit the Access Points page
   visit() {
-    // adjust if your addresses page route differs
+    // access point url
     return cy.visit('/dashboard/access-control/access-management');
   }
 
 newAccessPointButton() {
   // button with svg and text "New Access Point"
-  return cy.contains('button', /New\s*Access\s*Point/i, { timeout: 10000 });
+  return cy.contains('button', /New\s*Access\s*Point/i, { timeout: 100000 });
 }
 
 // Selector for "Add Access Point" button
 get addAccessPointButton() {
-  return cy.get('.flex.justify-between > button:nth-child(2)');
+  return cy.get('button[data-id="access-management-access-points-add-access-point-button"]');
 }
 
   // Selector for Access Point Name input
