@@ -1,94 +1,110 @@
 
+
 class CollectionsPage {
-  // Click the Collections tab label and ensure collections table is visible
-  goToCollectionsTab() {
-    cy.contains('label', /Collections/i, { timeout: 8000 }).scrollIntoView().click({ force: true });
-    cy.get('table tbody tr.h-12.cursor-pointer', { timeout: 10000 }).should('exist');
+  visitCollectionsUrl() {
+    return cy.visit('https://sylogate-estate-app-development.netlify.app/dashboard/estate-management/collections-management');
   }
 
-  // Returns the first collection row as a chainable
-  getFirstCollectionRow() {
-    return cy.get('table tbody tr.h-12.cursor-pointer', { timeout: 8000 }).first();
-  }
+  // Click the Collections tab method
+  clickCollectionsTab() {
+     return cy.get('svg', { timeout: 10000 }).then(($svgs) => {
+      // Find the first svg whose outerHTML contains the stable path fragment
+      const match = Array.from($svgs).find((el) => {
+        try {
+          return el.outerHTML && el.outerHTML.includes('M5.00033 4.99935');
+        } catch (e) {
+          return false;
+        }
+      });
 
-  // Returns the status cell text of the collection
-  getFirstCollectionStatus() {
-    return this.getFirstCollectionRow().find('td').eq(5).invoke('text').then((t) => (t || '').trim());
-  }
+      if (match) {
+        const $match = Cypress.$(match);
+        const $label = $match.closest('label');
+        if ($label && $label.length) {
+          return cy.wrap($label.first()).click({ force: true });
+        }
+        // fallback: click the svg itself
+        return cy.wrap($match.first()).click({ force: true });
+      }
 
-  // Detect which action icon is visible in the collection row.
-  // Resolves to one of: 'pause' (disable icon), 'play' (activate icon), 'any' (some svg present), 'none' (no icon found)
-  firstActionIconType() {
-    return this.getFirstCollectionRow().then(($row) => {
-      const $rowJ = Cypress.$($row);
-      const $pause = $rowJ.find('svg._pauseIcon_t4jvc_29').filter(':visible');
-      if ($pause.length) return cy.wrap('pause');
-
-      const $play = $rowJ.find('svg._playIcon_t4jvc_32').filter(':visible');
-      if ($play.length) return cy.wrap('play');
-
-      // Fallback: any visible svg in the Action
-      const $any = $rowJ.find('td').last().find('svg').filter(':visible');
-      if ($any.length) return cy.wrap('any');
-
-      return cy.wrap('none');
+      // If not found, throw a clear error
+      throw new Error('Collections tab SVG not found using the provided SVG fragment.');
     });
   }
 
-  // Click the pause (disable) icon
-  clickPauseIconOnFirstCollection() {
-    return this._clickActionIconInFirstRow([
-      'span[data-tooltip-id="collectionsTooltip"] svg._pauseIcon_t4jvc_29',
-      'svg._pauseIcon_t4jvc_29',
-      'td:last-child svg',
-      'svg'
-    ]);
+  // Click the "Create New Collection" button in the Collections page
+  clickCreateNewCollection() {
+    return cy.contains('button', /Create New Collection/i, { timeout: 8000 }).first().click({ force: true });
   }
 
-  // Click the play (activate) icon
-  clickPlayIconOnFirstCollection() {
-    return this._clickActionIconInFirstRow([
-      'span[data-tooltip-id="collectionsTooltip"] svg._playIcon_t4jvc_32',
-      'svg._playIcon_t4jvc_32',
-      'td:last-child svg',
-      'svg'
-    ]);
+  // Fill the form
+  fillCollectionForm({ name, description, amount, gracePeriodDays }) {
+    if (name) {
+      cy.get('input[data-id="name-input"], input[name="name"]', { timeout: 5000 })
+        .should('exist')
+        .clear()
+        .type(name, { force: true });
+    }
+
+    // Description
+    if (description) {
+      cy.get('textarea[data-id="description-input"], textarea[name="description"]', { timeout: 5000 })
+        .should('exist')
+        .clear()
+        .type(description, { force: true });
+    }
+
+    // Pick a start date
+    
+    const startInput = Cypress.$('input[name="startDate"], input[placeholder*="Start"], input[placeholder*="start"]');
+    if (startInput && startInput.length) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const iso = `${yyyy}-${mm}-${dd}`;
+      cy.wrap(startInput.first()).clear({ force: true }).type(iso, { force: true });
+    }
+
+    // // Recurring payment: pick "Yes" radio button
+    // const recurring = Cypress.$('input[name="recurring"][value="true"]');
+    // if (recurring && recurring.length) {
+    //   cy.wrap(recurring.first()).check({ force: true });
+    // }
+
+    // Enter Amount
+    if (amount !== undefined) {
+      cy.get('input[data-id="amount-input"], input[name="amount"]', { timeout: 5000 })
+        .should('exist')
+        .clear()
+        .type(String(amount), { force: true });
+    }
+
+    // Grace / Extra payment days
+    if (gracePeriodDays !== undefined) {
+      const graceInput = Cypress.$('input[data-id="gracePeriodDays-input"], input[name="gracePeriodDays"]');
+      if (graceInput && graceInput.length) {
+        cy.wrap(graceInput.first()).clear({ force: true }).type(String(gracePeriodDays), { force: true });
+      }
+    }
+
+    // Assign residents: choose "All Residents"
+    const allResident = Cypress.$('input[name="residentType"][value="allResident"]');
+    if (allResident && allResident.length) {
+      cy.wrap(allResident.first()).check({ force: true });
+    }
+
+    return cy.wait(300);
   }
 
-  _clickActionIconInFirstRow(selectors = []) {
-    return this.getFirstCollectionRow().within(() => {
-      const combined = selectors.filter(Boolean).join(', ');
-      return cy.get(combined, { timeout: 5000 })
-        .filter(':visible')
-        .first()
-        .scrollIntoView()
-        .click({ force: true });
-    });
+  // Click "Create Collection" button to create the collection
+  clickCreateCollection() {
+    return cy.contains('button', /^Create Collection$/i, { timeout: 8000 }).first().click({ force: true });
   }
 
-  // Generic modal paragraph text getter
-  getModalText() {
-    return cy.get('body', { timeout: 5000 }).then(($body) => {
-      const found = $body.find('p.font-ibm.text-xl.font-medium.text-text-heading').filter(':visible').first();
-      if (found && found.length) return cy.wrap(found);
-      // Fallback: search by text pattern
-      return cy.contains('p', /Do you want to (activate|disable) this bill\?/i, { timeout: 5000 });
-    });
-  }
-
-  // Click Disable button in modal
-  confirmDisable() {
-    return cy.get('button[data-action="disable"]', { timeout: 5000 }).scrollIntoView().click({ force: true });
-  }
-
-  // Click Activate button in modal
-  confirmActivate() {
-    return cy.get('button[data-action="enable"]', { timeout: 5000 }).scrollIntoView().click({ force: true });
-  }
-
-  // Validate success toast for bill disable/activate
-  validateSuccessToast(rx) {
-    return cy.contains(rx, { timeout: 10000 }).should('be.visible');
+  // Assert the success toast / message is visible
+  assertCollectionCreated() {
+    return cy.contains(/Collection created successfully/i, { timeout: 10000 }).should('be.visible');
   }
 }
 

@@ -71,10 +71,7 @@ newAddressButton() {
     return this;
   //}
 
-  //  deleteAddress(streetName) {
-  //   this.findRowByStreet(streetName).find('[data-id="access-control-addresses-delete-icon"]').click();
-  //   cy.contains('button', /Delete|Confirm/i).click(); // confirm delete
-  //   return this;
+  
   }
 }
 

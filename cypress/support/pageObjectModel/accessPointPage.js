@@ -36,13 +36,13 @@ get addAccessPointButton() {
     return cy.get('[data-id="isExit-checkbox"]');
   }
 
-  // Selector for Main Access Point toggle (assumes a switch or checkbox within label text)
+  // Selector for Main Access Point toggle
   get mainAccessPointToggle() {
     // This finds the element related to "Main Access Point?"
     return cy.contains('Main Access Point?').parent().find('input[type="checkbox"], [role="switch"], [type="checkbox"]');
   }
 
-  // Selector for Visitor Allowed toggle (assumes a switch or checkbox within label text)
+  // Selector for Visitor Allowed toggle 
   get visitorAllowedToggle() {
     return cy.contains('Visitor Allowed?').parent().find('input[type="checkbox"], [role="switch"], [type="checkbox"]');
   }

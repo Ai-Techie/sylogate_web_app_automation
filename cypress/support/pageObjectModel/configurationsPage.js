@@ -21,7 +21,7 @@ class ConfigurationsPage {
     });
   }
 
-  // Robust click for New Category button that handles overlays and does native click fallback
+  // click for New Category button that handles overlays and does native click fallback
   clickNewCategory() {
     const selector = '[data-id="resident-configurations-new-category-button"]';
 
@@ -120,17 +120,17 @@ class ConfigurationsPage {
       .first()
       .within(() => {
         cy.get('table, .table, .ant-table', { timeout }).should('be.visible');
-        // ensure at least one expected seeded row is present so tests don't race
+        // ensure at least one expected seeded row is present
         //cy.contains('td', /Dependent|Tenant|Home Owner|Squatter|Alejo/i, { timeout }).should('exist');
       });
   }
 
-  // Scope into the application main content to avoid matching sidebar items
+  // Get the main scope of the page
   mainScope() {
     return cy.get('main, #root, .main, .page-wrapper, .content', { timeout: 10000 }).filter(':visible').first();
   }
 
-  // Find the table row for a given type name (returns a Cypress chainable wrapping the <tr>)
+  // Find the table row for a given type name
   findRowByTypeName(typeName) {
     return this.mainScope().within(() => {
       return cy.get('table, .table, .ant-table', { timeout: 10000 })
@@ -166,8 +166,6 @@ class ConfigurationsPage {
 
   // Wait for and confirm the Delete modal, then click the Delete confirm button
   confirmDelete() {
-    // The delete confirmation modal confirm button has:
-    // data-id="resident-configuration-resident-type-delete-button"
     return cy.contains(/Do you want to delete this Resident Type\?/i, { timeout: 7000 }).should('be.visible').then(() => {
       return cy.get('[data-id="resident-configuration-resident-type-delete-button"]', { timeout: 5000 }).click({ force: true });
     });

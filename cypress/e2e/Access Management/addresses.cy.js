@@ -6,7 +6,7 @@ describe('Addresses - New Address modal and list', () => {
   const houseNumbers = '1,2,3';
 
   beforeEach(() => {
-    // Sign in once for the whole spec so individual tests don't repeat sign-in
+    // Sign in once for the whole spec
 
         cy.fixture('users').then((users) => {
           const user = users.validUser;

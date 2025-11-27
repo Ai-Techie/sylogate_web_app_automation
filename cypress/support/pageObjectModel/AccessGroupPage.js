@@ -8,14 +8,14 @@ class AccessGroupPage {
     this.nameInput = 'input[data-id="name-input"]';
     this.descriptionInput = 'textarea[data-id="description-input"]';
 
-    // stable selectors (priority order) for the react-select control wrapper
+    // stable selectors
     this.groupControlSelectors = [
       '[data-id="accessGroup-input"]',
       '[data-testid="accessGroup-control"]',
       'div[role="combobox"]'
     ];
 
-    // access-points control selectors (prioritized)
+    // access-points control selectors
     this.accessPointsControlSelectors = [
       'div.css-fqxcgf-control',                        
       'input[aria-controls^="react-select"]',          
@@ -130,7 +130,7 @@ class AccessGroupPage {
           });
         }
 
-        // final fallback: click a generic control inside modal
+        // click a generic control inside modal
         const modalControl = Cypress.$(`${this.modalBody} ${this.groupControlSelectors.join(',')}`);
         if (modalControl && modalControl.length) {
           return cy.wrap(modalControl.first()).click({ force: true }).then(() => cy.wait(150)).then(() =>
@@ -143,7 +143,7 @@ class AccessGroupPage {
       //.then(() => cy.get('body').find('div[role="combobox"]', { timeout: 8000 }).should('be.visible'));
   }
 
-  // Fallback helper: open using a hidden input (walk ancestors)
+  // open using a hidden input
   openSelectByHiddenInput(hiddenInputSelector) {
     return cy.get(hiddenInputSelector, { timeout: 8000 }).then(($hidden) => {
       let $ancestor = $hidden;
@@ -170,12 +170,12 @@ class AccessGroupPage {
     });
   }
 
-  // Select option from the listbox associated with the currently focused combobox (aria-controls),
-  // falling back to the most recently opened listbox.
+
+  // back to the most recently opened listbox.
   selectOptionFromList(optionText) {
     const normalized = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 
-    // Wait briefly so focus/aria-controls have time to settle
+    // Wait briefly
     return cy.wait(100).then(() => {
       // Try to find focused combobox input and its aria-controls
       return cy.focused().then(($focused) => {
@@ -192,7 +192,7 @@ class AccessGroupPage {
                 if (match) {
                   return cy.wrap(match).click({ force: true });
                 }
-                // fallback: try contains which is case-insensitive for Cypress
+                // try contains
                 return cy.contains('[role="option"]', optionText, { matchCase: false }).click({ force: true });
               });
             });
@@ -200,7 +200,7 @@ class AccessGroupPage {
 
         // Fallback: use the last opened listbox
         return cy.get('body').find('div[role="listbox"]', { timeout: 8000 }).last().within(() => {
-          // fuzzy first, then contains
+        
           cy.get('[role="option"]', { timeout: 5000 }).then(($opts) => {
             const match = Array.from($opts).find((o) => normalized(o.innerText).includes(normalized(optionText)));
             if (match) {

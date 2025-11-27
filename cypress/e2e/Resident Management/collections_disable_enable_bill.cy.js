@@ -23,7 +23,7 @@ describe('Resident Collections - toggle bill active/inactive', () => {
     cy.get('table tbody tr', { timeout: 10000 }).should('exist');
   });
 
-  it('toggles the first collection bill: disables if active, activates if inactive (based on action icon)', () => {
+  it('should toggle the first collection bill: disables if active, activates if inactive (based on action icon)', () => {
     // Open first resident detail page
     ResidentsListPage.goToFirstResidentDetails();
 

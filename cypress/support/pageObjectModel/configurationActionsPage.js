@@ -7,7 +7,7 @@ class ConfigurationsActionsPage {
     this.titleInput = 'input[name="title"], input[data-id="title-input"], input[placeholder*="Type name"]';
     this.descriptionInput = 'textarea[name="description"], textarea[data-id="description-input"], textarea[placeholder*="Description"]';
 
-    // prioritized selectors for action controls (mirrors AccessGroupModal style)
+    // prioritized selectors for action controls
     this.editActionSelectors = [
       'span[data-tooltip-id="residentType"][data-tooltip-content="Edit Resident Type"]',
       'span._editIcon_132pa_49',
@@ -42,13 +42,13 @@ class ConfigurationsActionsPage {
     return cy.visit(this.url);
   }
 
-  // Access-style modal wait alias (keeps spec compatibility)
+  // Access-style modal wait alias
   waitForModal({ timeout = 10000 } = {}) {
     return cy.get(this.modalBody, { timeout }).should('be.visible');
   }
   waitForEditModal(opts = { timeout: 10000 }) { return this.waitForModal(opts); }
 
-  // Disable floating overlays and tooltips like AccessGroupModal does
+  // Disable floating overlays and tooltips
   disableFloatingOverlays() {
     return cy.document().then((doc) => {
       const id = 'cypress-disable-overlays-config';
@@ -68,7 +68,7 @@ class ConfigurationsActionsPage {
     });
   }
 
-  // scope to main content like AccessGroupModal
+  
   mainScope() {
     return cy.get('main, #root, .main, .page-wrapper, .content', { timeout: 10000 }).filter(':visible').first();
   }
@@ -79,7 +79,7 @@ class ConfigurationsActionsPage {
     });
   }
 
-  // Access-style _findControlElement: try modal first then global (returns first jQuery wrapped node or null)
+  // find and open element by selectors within modal
   _findControlElement(selectors = []) {
     const modalEl = Cypress.$(this.modalBody);
     for (const sel of selectors) {
@@ -97,7 +97,7 @@ class ConfigurationsActionsPage {
     return null;
   }
 
-  // Access-style performNativeClick helper (dispatches native mouse events at element center)
+  // perform native click on a DOM mode
   performNativeClick(domNode) {
     if (!domNode) return;
     return cy.window({ log: false }).then((win) => {
@@ -141,7 +141,7 @@ class ConfigurationsActionsPage {
     });
   }
 
-  // Access-style open helpers for select-like controls (kept for parity; may be unused)
+
   openSelectBySelectors(selectors = []) {
     const $control = this._findControlElement(selectors);
     if ($control && $control.length) {
@@ -169,8 +169,7 @@ class ConfigurationsActionsPage {
       });
   }
 
-  // Click the edit icon on the first row (Access-style: Cypress-wrapped finds, prioritized selectors, click fallbacks)
-  // NOTE: This version explicitly attempts the inner-SVG wrap-and-click path (like Access) if ancestor clicks don't open the modal.
+  // Click the "New Resident Type" button and wait for modal
   clickEditIconOnFirstRow() {
     return this.disableFloatingOverlays().then(() => {
       return this.mainScope().within(() => {
@@ -179,7 +178,7 @@ class ConfigurationsActionsPage {
         // alias the first data row
         cy.get(this.tableRowSelector, { timeout: 10000 }).first().as('firstRow');
 
-        // Try to find the edit control inside the row via Cypress (retries)
+        // Try to find the edit control inside the row via Cypress
         cy.get('@firstRow')
           .find(this.editActionSelectors.join(','), { timeout: 8000 })
           .filter(':visible')
@@ -188,18 +187,18 @@ class ConfigurationsActionsPage {
             if ($found && $found.length) {
               const node = $found.get(0);
 
-              // Primary clickable candidate: prefer svg (if selector matched svg) then try ancestor
+              // click the ancestor or the svg itself
               const svgChild = $found.find('svg').get(0) || (node.tagName && node.tagName.toLowerCase() === 'svg' ? node : null);
               const clickableAncestor = node.tagName && node.tagName.toLowerCase() === 'svg' ? node.parentElement : node;
 
               // helper to quickly check modal presence
               const modalIsOpen = () => Cypress.$(this.modalWrapper + ':visible, ' + this.modalBody + ':visible').length > 0;
 
-              // 1) Try clicking the ancestor first (keeps parity with previous attempts)
+              // 1) Try clicking the ancestor first
               cy.wrap(clickableAncestor).scrollIntoView({ offset: { top: -80 } }).click({ force: true });
               cy.wait(200);
 
-              // 2) If modal didn't open, try wrapping & clicking the inner svg (Access pattern)
+              // 2) If modal didn't open, try wrapping & clicking the inner svg
               cy.then(() => {
                 if (!modalIsOpen()) {
                   if (svgChild) {
@@ -226,7 +225,7 @@ class ConfigurationsActionsPage {
               return;
             }
 
-            // If not found in-row, fallback to global search (Cypress get)
+            // If not found in-row, fallback to global search
             cy.get(this.editActionSelectors.join(','), { timeout: 8000 }).filter(':visible').first().then(($globalFound) => {
               if (!$globalFound || !$globalFound.length) {
                 throw new Error('Edit action not found for first row using selectors: ' + this.editActionSelectors.join(','));
@@ -267,7 +266,7 @@ class ConfigurationsActionsPage {
     });
   }
 
-  // Alternate: click edit by row name (follows Access pattern of re-querying)
+  // Alternate: click edit by row name
   clickEditIconForName(name) {
     return this.disableFloatingOverlays().then(() => {
       return this.mainScope().within(() => {
@@ -301,7 +300,7 @@ class ConfigurationsActionsPage {
     });
   }
 
-  // Input setters and getters scoped to visible modal (Access parity)
+  // Input setters and getters scoped to visible modal
   setName(name) {
     return cy.get(this.modalBody, { timeout: 10000 }).find(this.titleInput, { timeout: 10000 }).filter(':visible').first().clear({ force: true }).type(name, { force: true });
   }

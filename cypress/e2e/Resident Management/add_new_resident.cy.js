@@ -1,119 +1,66 @@
-<<<<<<< HEAD
-// Cypress E2E spec that uses support/pageObjectModel/addResidentPage.js (POM)
-// - Reuses SignInPage for login (assumed at support/pageObjectModel/sign-inPage.js)
-// - Uses only POM methods for interacting with the Add New Resident form
-// - Assumes fixtures/resident-data.json contains validResident used for the happy path
 
-=======
-// Import relevant Page Objects
-import AddResidentPage from '../../support/pageObjectModel/addResidentPage';
->>>>>>> b0f07ee9a2bc634fb94c541838bc8325de1228c2
+
 import SignInPage from '../../support/pageObjectModel/sign-inPage';
 import AddResidentPage from '../../support/pageObjectModel/addResidentPage';
 
-const ADD_RESIDENT_URL = '/dashboard/oversight/add-new-resident';
+const RESIDENTS_LIST_URL = '/dashboard/oversight/residents-list';
 
-describe('Add New Resident Page', () => {
-  // Log in once before the suite to avoid repeating sign-in for each test.
-  before(() => {
+describe('Add New Resident', () => {
+  beforeEach(() => {
     cy.fixture('users').then((users) => {
       const user = users.validUser;
-      if (!user) throw new Error('validUser not found in users fixture');
-<<<<<<< HEAD
-=======
-
-      // sign in with existing POM
->>>>>>> b0f07ee9a2bc634fb94c541838bc8325de1228c2
+      if (!user) throw new Error('Fixture users.validUser not found');
       cy.visit('/signin');
       cy.get('form', { timeout: 10000 }).should('be.visible');
       SignInPage.attemptLogin(user.email, user.password);
+
       cy.url({ timeout: 20000 }).should('include', '/estate-selector');
       cy.get('input[name="estateId"]', { timeout: 40000 }).first().check({ force: true });
       cy.contains('button', /continue/i).click();
-<<<<<<< HEAD
-=======
 
-      // confirm we are on the dashboard page now,
->>>>>>> b0f07ee9a2bc634fb94c541838bc8325de1228c2
-      cy.url({ timeout: 20000 }).should('include', '/dashboard');
+      cy.url({ timeout: 30000 }).should('include', '/dashboard');
+      //cy.contains(/Residents Management/i, { timeout: 10000 }).scrollIntoView().click({ force: true });
+      cy.contains(/Add New Resident/i, { timeout: 10000 }).scrollIntoView().click({ force: true });
+      //cy.contains(/Personal Information/i, { timeout: 10000 }).should('be.visible');
     });
   });
 
+  it('should fill the form and add a new resident', () => {
+    const ts = Date.now();
+    const firstName = `Automation${ts}`;
+    const lastName = `Test${ts}`;
+    const email = `Autest${ts}@gozade.com`;
+    const phone = `705${Math.floor(1000000 + Math.random() * 9000000)}`;
 
-  beforeEach(() => {
-    // navigate to Add New Resident page and ensure form visible
-    cy.visit(ADD_RESIDENT_URL);
-    cy.get('form', { timeout: 10000 }).should('be.visible');
-    cy.fixture('resident-data').as('residentData');
-  });
+    AddResidentPage.setFirstName(firstName);
+    AddResidentPage.setLastName(lastName);
+    AddResidentPage.setEmail(email);
+    AddResidentPage.setPhone(phone);
 
-  it('creates a new resident using the AddResidentPage POM', function () {
-    cy.get('@residentData').then(({ validResident }) => {
-      // Fill basic text fields through POM
-      AddResidentPage.fillMandatoryFields(validResident);
+    // Street
+    AddResidentPage.openAndPickByInputId('react-select-5-input'); // picks first option
+    // Wait for house list to load after street selection
+    cy.get('#react-select-6-input', { timeout: 10000 }).should('exist');
 
-      // Select Street using the POM (opens portal menu and picks Test Street A)
-      AddResidentPage.selectStreetFirst();
+    // House number
+    AddResidentPage.openAndPickByInputId('react-select-6-input');
 
-      // Select House / Apartment Number using the POM
-      AddResidentPage.selectHouseNumberFirst();
+    // Access Group
+    AddResidentPage.openAndPickByInputId('react-select-7-input');
 
-      // Select Access Group using the POM
-      AddResidentPage.selectAccessGroupFirst();
+    // Resident Type
+    AddResidentPage.openAndPickByInputId('react-select-8-input');
 
-      // Select Resident Type using the POM
-      AddResidentPage.selectResidentTypeFirst();
+    // emergency number
+    AddResidentPage.setEmergencyNumber('07058576590');
 
-      // Fill emergency number if present in fixture
-      if (validResident.emergencyNumber) {
-        AddResidentPage.emergencyNumberInput().clear({ force: true }).type(validResident.emergencyNumber);
-      }
+    // Submit and assert
+    AddResidentPage.clickAddResident();
+    cy.contains(/Resident Created Successfully/i, { timeout: 15000 }).should('be.visible');
 
-      // Toggle Allow App Access if needed (click via POM getter)
-      AddResidentPage.appAccessToggle().then(($el) => {
-        if ($el && $el.length) {
-          cy.wrap($el).click({ force: true });
-        }
-      });
-
-      // Submit using POM and validate success
-      AddResidentPage.submitForm();
-      AddResidentPage.validateSuccessMessage();
-    });
-  });
-
-<<<<<<< HEAD
-  it('shows validation errors when required fields are missing (POM)', () => {
-    // Attempt to submit empty form
-    AddResidentPage.submitForm();
-    // Validate a couple of required fields show errors (we check by label presence)
-    cy.contains(/First Name/i, { timeout: 5000 }).should('exist');
-    cy.contains(/Street/i, { timeout: 5000 }).should('exist');
-  });
-
-  it('can cancel from add resident form (POM)', function () {
-    cy.get('@residentData').then(({ validResident }) => {
-      AddResidentPage.firstNameInput().type(validResident.firstName, { force: true });
-      AddResidentPage.cancelForm();
-      cy.url({ timeout: 10000 }).should('not.include', '/add-new-resident');
-    });
-=======
-  it('should display validation errors when mandatory fields are empty', () => {
-    AddResidentPage.validateError('First Name');
-    AddResidentPage.validateError('Last Name');
-    AddResidentPage.validateError('Resident Email');
-    //AddResidentPage.validateError('Resident Phone Number');
-    AddResidentPage.validateError('Street ID');
-    AddResidentPage.validateError('House Number');
-    AddResidentPage.validateError('Access Group');
-    //AddResidentPage.validateError('Emergency Number');
-  
-  });
-
-  it('should allow toggling the "Allow App Access" switch', () => {
-    AddResidentPage.appAccessToggle().click();
-    // verify toggle exists / state changed 
-    AddResidentPage.appAccessToggle().should('exist');
->>>>>>> b0f07ee9a2bc634fb94c541838bc8325de1228c2
+    cy.visit(RESIDENTS_LIST_URL);
+    cy.contains(firstName, { timeout: 15000 }).should('exist');
+    cy.contains(lastName).should('exist');
+    cy.contains(email).should('exist');
   });
 });

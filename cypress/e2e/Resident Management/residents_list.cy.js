@@ -126,7 +126,7 @@ describe('Residents List - toggle resident enabled/disabled', () => {
     ResidentsListPage.selectRowMenuItem('Deactivate Resident');
 
     // Confirm modal appears (disable flow)
-    ResidentsListPage.getConfirmModalText().should('contain.text', 'Do you want to enable this Resident?');
+    ResidentsListPage.getConfirmModalText().should('contain.text', 'Do you want to disable this Resident?');
 
     // Click Disable
     ResidentsListPage.confirmAction('Disable');

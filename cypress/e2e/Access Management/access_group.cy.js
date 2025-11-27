@@ -4,7 +4,7 @@ import AccessGroupPage from '../../support/pageObjectModel/AccessGroupPage';
 const modal = AccessGroupPage;
 
 describe('Access Group Page', () => {
-  // AccessGroupPage exports an instance (export default new AccessGroupPage())
+  // AccessGroupPage exports 
 
   beforeEach(() => {
     // Login once before all tests and navigate to the access groups page.
@@ -26,7 +26,7 @@ describe('Access Group Page', () => {
   });
 
   it('should show validation errors when required fields on the "New Access Group" modal are empty and the "Save" button is clicked on', () => {
-    // Open modal for this test
+    // Open modal test
     cy.get('button[data-testid="access-management-add-access-group-button"]', { timeout: 10000 })
       .should('be.visible')
       .click();
@@ -40,7 +40,7 @@ describe('Access Group Page', () => {
 
     cy.get(modal.saveButton).should('be.visible');
 
-    // Close modal to leave UI ready for next tests
+    // Close modal
     modal.clickCancel();
     modal.expectModalClosed();
   });
@@ -51,7 +51,7 @@ describe('Access Group Page', () => {
     const description = 'Automated test description';
     const accessPoint = 'Main Gate';
 
-    // Open modal for this test
+    // Open modal for the test
     cy.get('button[data-testid="access-management-add-access-group-button"]', { timeout: 10000 })
       .should('be.visible')
       .click();
@@ -68,7 +68,7 @@ describe('Access Group Page', () => {
   });
 
   it('should close the modal when the "Cancel" button on the "New Access Group" modal is clicked on', () => {
-    // Open modal for this test
+    // Open modal for the test
     cy.get('button[data-testid="access-management-add-access-group-button"]', { timeout: 10000 })
       .should('be.visible')
       .click();
@@ -116,7 +116,7 @@ describe('Access Group Page', () => {
           const m = (cardText || '').match(/(\d+)/);
           const residentCount = m ? parseInt(m[1], 10) : 0;
 
-          // Return to listing and re-query the same group row by name (avoid detached subject)
+          // Return to listing and re-query the same group row by name
           modal.visit();
 
           cy.get('div._tableContainer_1fd6b_33, table', { timeout: 20000 }).should('exist');
@@ -126,17 +126,16 @@ describe('Access Group Page', () => {
             .closest('tr')
             .as('rowToOperate');
 
-          // Ensure we operate on a freshly-attached subject:
+          // Ensure new row is visible
           const deleteSelector = 'span[data-tooltip-content="Delete Group"]._deleteIcon_1fd6b_121, span[data-tooltip-id="accessGroups"][data-tooltip-content="Delete Group"], button[aria-label="Delete"]';
 
-          // Robust click sequence with fallback to native click if modal does not appear
+          // click the delete control with robust fallbacks
           cy.get('@rowToOperate').within(() => {
             cy.get(deleteSelector).filter(':visible').first().then(($del) => {
               if ($del && $del.length) {
-                // Try standard Cypress click
                 cy.wrap($del).click({ force: true });
 
-                // Also attempt clicking inner svg (some handlers bound there)
+                // Attempt clicking inner svg
                 cy.wrap($del).find('svg').first().then(($svg) => {
                   if ($svg && $svg.length) {
                     try { $svg[0].click(); } catch (e) { /* ignore */ }
@@ -144,7 +143,7 @@ describe('Access Group Page', () => {
                   }
                 });
               } else {
-                // fallback: click global visible delete control
+                // click global visible delete control
                 cy.get(deleteSelector).filter(':visible').first().click({ force: true });
               }
             });
@@ -154,7 +153,7 @@ describe('Access Group Page', () => {
           const confirmText = 'Do you want to delete this Access Group?';
           cy.contains(confirmText, { timeout: 1000 }).then(
             () => {
-              // modal appeared - proceed below
+              // if modal appeared - proceed below
             },
             () => {
               // modal did not appear - perform native click fallback and re-check
@@ -165,26 +164,24 @@ describe('Access Group Page', () => {
                   if (node) {
                     performNativeClick(node);
                   } else {
-                    // last resort: click global visible delete control
+                    // last resort: click any visible delete button
                     cy.get(deleteSelector).filter(':visible').first().click({ force: true });
                   }
                 });
               });
-              // allow more time for modal
+
               cy.contains(confirmText, { timeout: 5000 }).should('be.visible');
             }
           );
 
-          // Wait for confirmation dialog then proceed according to residentCount
+
           cy.contains('Do you want to delete this Access Group?', { timeout: 10000 }).should('be.visible');
 
           if (residentCount === 0) {
-            // No residents: confirm deletion (existing working flow)
+            // Confirm deletion
             cy.contains('button', /^Delete$/i, { timeout: 10000 }).should('be.visible').click({ force: true });
 
-            // Wait for delete response and verify the group is gone
-           // cy.wait('@deleteAccessGroup', { timeout: 20000 }).its('response.statusCode').should('be.oneOf', [200, 204]);
-           // cy.contains(groupName, { timeout: 20000 }).should('not.exist');
+
           } else {
             // Residents exist: deletion should be blocked and a toast shown
             cy.contains('button', /^Delete$/i, { timeout: 10000 }).should('be.visible').click({ force: true });
@@ -192,7 +189,7 @@ describe('Access Group Page', () => {
             // Verify the specific toast message appears
             cy.contains('Kindly Transfer Resident To A Different Group', { timeout: 10000 }).should('be.visible');
 
-            // Close the modal by clicking Cancel (scope to modal to be safe)
+            // Close the modal by clicking Cancel
             cy.contains('Do you want to delete this Access Group?', { timeout: 10000 })
               .parents()
               .then(($parents) => {
@@ -208,12 +205,12 @@ describe('Access Group Page', () => {
                     cy.contains('button', /^Cancel$/i, { timeout: 5000 }).should('be.visible').click({ force: true });
                   });
                 } else {
-                  // fallback: click any visible Cancel button
+                  // click any visible Cancel button
                   cy.contains('button', /^Cancel$/i, { timeout: 5000 }).click({ force: true });
                 }
               });
 
-            // Ensure the group still exists in the listing (not removed)
+            // Ensure the group still exists in the listing
             cy.contains(groupName, { timeout: 10000 }).should('exist');
           }
         });
@@ -221,7 +218,7 @@ describe('Access Group Page', () => {
   });
 
   it('should find an existing access group in the list and edit that access group', () => {
-    // Intercepts for update/listing refresh
+    // Intercepts for update/verification
     cy.intercept('PUT', '**/access-groups/**').as('updateAccessGroup');
     cy.intercept('PATCH', '**/access-groups/**').as('patchAccessGroup');
     cy.intercept('GET', '**/access-groups**').as('getAccessGroups');
@@ -261,8 +258,8 @@ describe('Access Group Page', () => {
         const rowEl = $row[0];
         const inRow = rowEl.querySelector('span[data-tooltip-content="Edit Group"], span._editIcon_1fd6b_122, span[data-tooltip-id="accessGroups"][data-tooltip-content="Edit Group"]');
 
-        // Helper to verify modal presence quickly (non-failing check)
-        const modalSelector = 'div._modalBody_1aazl_18, div._modalBody_1aazl_18'; // use the class you have; adjust if different
+        // Helper to verify modal presence quickly
+        const modalSelector = 'div._modalBody_1aazl_18, div._modalBody_1aazl_18';
         const checkModalPresent = () => cy.document({ log: false }).then((doc) => {
           const found = doc.querySelector(modalSelector);
           return !!found;
@@ -290,12 +287,12 @@ describe('Access Group Page', () => {
             checkModalPresent().then((present2) => {
               if (present2) return;
 
-              // final fallback: native click dispatch that temporarily disables covering elements
+              // native click
               performNativeClick(inRow);
             });
           });
         } else {
-          // fallback: try global visible edit control
+          // global edit control
           cy.get(editSelector).filter(':visible').first().then(($global) => {
             if ($global && $global.length) {
               cy.wrap($global).click({ force: true });
@@ -329,14 +326,14 @@ describe('Access Group Page', () => {
 
       // select one Access Point in the Edit modal
       if (modal.selectAccessPoints) {
-        // choose a commonly available access point name; adjust if you want a specific one
+        // Choose a specific access point
         modal.selectAccessPoints('Visitor Entrance');
       } else {
-        // Click the access points control then choose a visible option
+        
         const dropdownSelectors = [
           'div.inputAndSpinnerDiv[data-id="accessGroup-input"]',
           'div[data-id="accessGroup-input"]',
-          'div.css-3iigni-container', // observed in modal outerHTML as options container class
+          'div.css-3iigni-container', 
           'div[role="combobox"]'
         ];
 
@@ -351,7 +348,7 @@ describe('Access Group Page', () => {
         }
 
         if (!opened) {
-          // As a last resort try to click any select-like control inside modal
+
           cy.get('div._modalBody_1aazl_18').within(() => {
             cy.get('div').contains(/Add Access Points|Access Points|access point/i).first().click({ force: true });
           });
@@ -362,11 +359,11 @@ describe('Access Group Page', () => {
           .first()
           .should('be.visible')
           .within(() => {
-            // try to select a named option, else pick the first visible option
+
             cy.contains(/Visitor Entrance|Main Gate|Swimming Pool|Gym Access Point/i, { timeout: 2000 })
               .click({ force: true })
               .then(() => {
-                // selected
+                
               }, () => {
                 // pick the first clickable option
                 cy.get('div[role="option"], li, div').filter(':visible').first().click({ force: true });
@@ -374,7 +371,7 @@ describe('Access Group Page', () => {
           });
       }
 
-      // Save using POM helper if available
+      
       if (modal.clickSave) {
         modal.clickSave();
       } else {
@@ -384,14 +381,14 @@ describe('Access Group Page', () => {
       // Wait for listing refresh
       cy.wait('@getAccessGroups', { timeout: 20000 }).then(
         () => {
-          // timeout or failure - ignore
+
         },
         () => {
-          // timeout or failure - ignore
+          
         }
       );
 
-      // Ensure modal closed if helper exists
+      // Ensure modal closed
       if (modal.expectModalClosed) {
         modal.expectModalClosed();
       } else {
@@ -443,7 +440,7 @@ function performNativeClick(el) {
       const cx = Math.round(rect.left + rect.width / 2);
       const cyCoord = Math.round(rect.top + rect.height / 2);
 
-      // elements from point (stack order)
+      // elements from point
       const stacked = doc.elementsFromPoint(cx, cyCoord) || [];
 
       const originals = [];

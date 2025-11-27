@@ -3,7 +3,7 @@ import SignInPage from '../../support/pageObjectModel/sign-inPage';
 
 const page = ConfigurationsActionsPage;
 
-describe('Should Edit an existing Resident Type', () => {
+describe('Should Edit/Delete an existing Resident Type', () => {
   beforeEach(() => {
     // Sign in once for the suite using existing SignInPage
     cy.fixture('users').then((users) => {
@@ -30,7 +30,7 @@ describe('Should Edit an existing Resident Type', () => {
   });
 
   it('should open the Edit modal, update description, and validate that the change was effected.', () => {
-    const newDescription = `Edited via E2E at ${Date.now()}`;
+    const newDescription = `Edited via Automation ${Date.now()}`;
 
     // Click the first-row edit icon
     page.clickEditIconOnFirstRow();

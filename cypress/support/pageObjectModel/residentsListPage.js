@@ -204,8 +204,8 @@ class ResidentsListPage {
     });
   }
 
-  // Set the toggle to a desired boolean state (true = enabled, false = disabled)
-  // Uses the container-scoped slider click so the click lands on the correct control.
+
+  // I need to rewrite this to be more reusable across different react-select instances
   setAllowAppAccess(desiredState) {
     return this.isAllowAppAccessEnabled().then((current) => {
       if (current !== !!desiredState) {
