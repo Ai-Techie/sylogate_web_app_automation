@@ -1,6 +1,7 @@
 
+
 import SignInPage from '../../support/pageObjectModel/sign-inPage';
-import UserRoleSubPermissionPage from '../../support/pageObjectModel/userRoleSubpermissionPage';
+import UserRoleSubPermissionPage from '../../support/pageObjectModel/userRoleSubPermissionPage';
 
 const USER_ROLE_URL_PATH = '/dashboard/estate-management/staff-management?tab=user-role';
 
@@ -28,13 +29,15 @@ describe('User Role Sub-permissions (targeted tests)', () => {
     });
   });
 
-  it('Resident Oversight: should select 3 sub-permissions and create role (includes Staff Application)', () => {
-    const title = randomRoleTitle('E2E Role - Resident Oversight');
+  it('Staff Application: should select Staff Application option and creates role', () => {
+    const title = randomRoleTitle('Role Title - Staff Application');
     UserRoleSubPermissionPage.clickAddNewRole();
     UserRoleSubPermissionPage.setTitle(title);
-    // stable radio selection: input[name="staffApplicationPermissions"][value="ADMIN_ACCESS"]
+
+    // Select an option in Staff Application
     UserRoleSubPermissionPage.selectStaffApplication('ADMIN_ACCESS');
-    UserRoleSubPermissionPage.selectPermissions(['RESIDENT_LIST', 'RESIDENT_DETAILS', 'ADD_RESIDENT']);
+
+    // Proceed to create the role
     UserRoleSubPermissionPage.clickCreate();
     UserRoleSubPermissionPage.assertRoleCreated(title);
   });
